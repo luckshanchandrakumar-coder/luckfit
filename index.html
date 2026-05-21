@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseFit - Fitness & Trainingsplaner</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              green: '#10B981', // Emerald
+              cyan: '#06B6D4',  // Cyan
+              yellow: '#F59E0B', // Amber
+              darkBg: '#090D16', // Deep Black Blue
+              cardBg: '#131A26', // Deep Slate Blue
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-brand-darkBg text-slate-100 min-h-screen font-sans antialiased overflow-x-hidden">
+
+  <!-- Main App Layout -->
+  <div class="flex flex-col min-h-screen">
+    
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-50 bg-brand-darkBg/80 backdrop-blur-md border-b border-slate-800/80 px-4 lg:px-8 py-4">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-green to-brand-cyan flex items-center justify-center shadow-lg shadow-brand-green/20">
+            <i data-lucide="activity" class="w-6 h-6 text-slate-950 stroke-[2.5]"></i>
+          </div>
+          <div>
+            <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">Pulse<span class="text-brand-green">Fit</span></h1>
+            <p class="text-[10px] text-slate-400 font-medium tracking-widest uppercase">Workout & Nutrition Hub</p>
+          </div>
+        </div>
+        
+        <!-- Navigation Tab Switches -->
+        <nav class="hidden md:flex items-center gap-2 bg-slate-900/60 p-1.5 rounded-xl border border-slate-800/50">
+          <button id="nav-btn-dashboard" onclick="switchMainTab('dashboard')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 active-tab-btn">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Dashboard</span>
+          </button>
+          <button id="nav-btn-workout" onclick="switchMainTab('workout')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition-all duration-300">
+            <i data-lucide="dumbbell" class="w-4 h-4"></i>
+            <span>Workout Planer</span>
+          </button>
+          <button id="nav-btn-progress" onclick="switchMainTab('progress')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition-all duration-300">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>
+            <span>Fortschritt</span>
+          </button>
+        </nav>
+
+        <!-- Stats Quick View -->
+        <div class="flex items-center gap-4">
+          <div class="hidden sm:flex flex-col items-end">
+            <span class="text-xs text-slate-400">Tägliches Ziel</span>
+            <span class="text-sm font-bold text-brand-green" id="quick-target-calories">0 kcal</span>
+          </div>
+          <div class="h-8 w-[1px] bg-slate-800 hidden sm:block"></div>
+          <!-- Profile Quick Avatar / Link -->
+          <div class="flex items-center gap-2 bg-slate-900/40 border border-slate-800/60 p-1 pr-3 rounded-full">
+            <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 font-bold border border-slate-700">
+              U
+            </div>
+            <span class="text-xs font-semibold text-slate-300" id="profile-avatar-name">User</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content Sections -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8">
+      
+      <!-- ==================== DASHBOARD TAB ==================== -->
+      <section id="tab-dashboard" class="main-tab-content space-y-8">
+        
+        <!-- Welcome Alert if profile not set -->
+        <div id="setup-alert" class="bg-gradient-to-r from-brand-cyan/20 to-brand-green/20 border border-brand-green/30 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-lg shadow-brand-green/5">
+          <div class="flex items-center gap-4 text-center md:text-left flex-col md:flex-row">
+            <div class="w-12 h-12 rounded-full bg-brand-green/10 flex items-center justify-center border border-brand-green/20">
+              <i data-lucide="sparkles" class="w-6 h-6 text-brand-green"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-slate-100">Willkommen bei PulseFit!</h3>
+              <p class="text-sm text-slate-300">Richte dein Profil im Rechner ein, um deinen täglichen Kalorien- und Makronährstoffbedarf zu berechnen.</p>
+            </div>
+          </div>
+          <button onclick="scrollToCalculator()" class="bg-brand-green hover:bg-emerald-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl transition duration-200 whitespace-nowrap shadow-lg shadow-brand-green/20">
+            Jetzt berechnen
+          </button>
+        </div>
+
+        <!-- Dashboard Summary Grid (Only visible when profile is set) -->
+        <div id="dashboard-summary" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Total Calories Card -->
+          <div class="bg-brand-cardBg/60 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 relative overflow-hidden group shadow-lg">
+            <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition duration-500">
+              <i data-lucide="flame" class="w-32 h-32 text-brand-green"></i>
+            </div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-sm font-semibold tracking-wider text-slate-400 uppercase">Ziel-Kalorien</span>
+              <div class="w-8 h-8 rounded-lg bg-brand-green/10 flex items-center justify-center border border-brand-green/20">
+                <i data-lucide="flame" class="w-4 h-4 text-brand-green"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <h3 class="text-4xl font-extrabold tracking-tight text-slate-100" id="summary-target-calories">0</h3>
+              <span class="text-lg font-semibold text-brand-green">kcal / Tag</span>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-800/60 flex justify-between text-xs text-slate-400">
+              <span>Grundumsatz (BMR): <strong id="summary-bmr" class="text-slate-300">0</strong> kcal</span>
+              <span>Gesamtumsatz (TDEE): <strong id="summary-tdee" class="text-slate-300">0</strong> kcal</span>
+            </div>
+          </div>
+
+          <!-- Goal Type Card -->
+          <div class="bg-brand-cardBg/60 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 relative overflow-hidden group shadow-lg">
+            <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition duration-500">
+              <i data-lucide="target" class="w-32 h-32 text-brand-cyan"></i>
+            </div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-sm font-semibold tracking-wider text-slate-400 uppercase">Dein Fitness-Ziel</span>
+              <div class="w-8 h-8 rounded-lg bg-brand-cyan/10 flex items-center justify-center border border-brand-cyan/20">
+                <i data-lucide="target" class="w-4 h-4 text-brand-cyan"></i>
+              </div>
+            </div>
+            <h3 class="text-3xl font-extrabold tracking-tight text-slate-100" id="summary-goal">Nicht definiert</h3>
+            <div class="mt-4 pt-4 border-t border-slate-800/60 text-xs text-slate-400 flex items-center gap-2">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-brand-cyan"></i>
+              <span id="summary-goal-desc">Bitte trage deine Werte im Rechner ein.</span>
+            </div>
+          </div>
+
+          <!-- Current Weight Indicator Card -->
+          <div class="bg-brand-cardBg/60 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 relative overflow-hidden group shadow-lg">
+            <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition duration-500">
+              <i data-lucide="scale" class="w-32 h-32 text-brand-yellow"></i>
+            </div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-sm font-semibold tracking-wider text-slate-400 uppercase">Aktuelles Gewicht</span>
+              <div class="w-8 h-8 rounded-lg bg-brand-yellow/10 flex items-center justify-center border border-brand-yellow/20">
+                <i data-lucide="scale" class="w-4 h-4 text-brand-yellow"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <h3 class="text-4xl font-extrabold tracking-tight text-slate-100" id="summary-weight">0.0</h3>
+              <span class="text-lg font-semibold text-brand-yellow">kg</span>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-800/60 flex justify-between text-xs text-slate-400">
+              <span>Größe: <strong id="summary-height" class="text-slate-300">0</strong> cm</span>
+              <span>BMI: <strong id="summary-bmi" class="text-slate-300">0.0</strong> (<span id="summary-bmi-label">N/A</span>)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Macro Breakdown and Quick Tracker row -->
+        <div id="dashboard-charts" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Macronutrient Chart Card -->
+          <div class="lg:col-span-2 bg-brand-cardBg/60 backdrop-blur-md border border-slate-800/80 rounded-3xl p-6 shadow-xl flex flex-col justify-between">
+            <div>
+              <h3 class="text-xl font-bold text-slate-100 flex items-center gap-2 mb-2">
+                <i data-lucide="pie-chart" class="text-brand-cyan"></i>
+                Makronährstoff-Verteilung
+              </h3>
+              <p class="text-xs text-slate-400 mb-6">Deine tägliche Makroverteilung basierend auf deinem Ziel und Gewicht.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-around gap-6">
+              <!-- Chart container -->
+              <div class="w-48 h-48 relative flex items-center justify-center">
+                <canvas id="macroChart" class="z-10"></canvas>
+                <!-- Central text display in doughnut -->
+                <div class="absolute flex flex-col items-center justify-center text-center">
+                  <span class="text-3xl font-extrabold text-slate-100" id="chart-total-kcal">0</span>
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400">kcal total</span>
+                </div>
+              </div>
+
+              <!-- Macro Metrics List -->
+              <div class="space-y-4 w-full sm:w-1/2">
+                <!-- Protein -->
+                <div class="bg-slate-900/40 border border-slate-800/60 p-3 rounded-xl flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="w-3.5 h-3.5 rounded-full bg-brand-green shadow-lg shadow-brand-green/20"></span>
+                    <div>
+                      <h4 class="text-sm font-semibold text-slate-200">Protein</h4>
+                      <p class="text-[10px] text-slate-400">Muskelaufbau / Regeneration</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-base font-bold text-slate-100" id="macro-protein-g">0 g</span>
+                    <span class="block text-[10px] text-brand-green font-medium" id="macro-protein-kcal">0 kcal</span>
+                  </div>
+                </div>
+
+                <!-- Carbs -->
+                <div class="bg-slate-900/40 border border-slate-800/60 p-3 rounded-xl flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="w-3.5 h-3.5 rounded-full bg-brand-cyan shadow-lg shadow-brand-cyan/20"></span>
+                    <div>
+                      <h4 class="text-sm font-semibold text-slate-200">Kohlenhydrate</h4>
+                      <p class="text-[10px] text-slate-400">Energielieferant</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-base font-bold text-slate-100" id="macro-carbs-g">0 g</span>
+                    <span class="block text-[10px] text-brand-cyan font-medium" id="macro-carbs-kcal">0 kcal</span>
+                  </div>
+                </div>
+
+                <!-- Fat -->
+                <div class="bg-slate-900/40 border border-slate-800/60 p-3 rounded-xl flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="w-3.5 h-3.5 rounded-full bg-brand-yellow shadow-lg shadow-brand-yellow/20"></span>
+                    <div>
+                      <h4 class="text-sm font-semibold text-slate-200">Fett</h4>
+                      <p class="text-[10px] text-slate-400">Hormonhaushalt / Gesundheit</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-base font-bold text-slate-100" id="macro-fat-g">0 g</span>
+                    <span class="block text-[10px] text-brand-yellow font-medium" id="macro-fat-kcal">0 kcal</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Navigation Panel / Motivation -->
+          <div class="bg-brand-cardBg/60 backdrop-blur-md border border-slate-800/80 rounded-3xl p-6 shadow-xl flex flex-col justify-between">
+            <h3 class="text-xl font-bold text-slate-100 flex items-center gap-2 mb-4">
+              <i data-lucide="compass" class="text-brand-green"></i>
+              Schnellzugriff
+            </h3>
+            
+            <div class="grid grid-cols-1 gap-4 flex-1">
+              <button onclick="switchMainTab('workout')" class="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-slate-900/40 to-slate-900/80 border border-slate-800 hover:border-brand-green/40 hover:-translate-y-0.5 transition duration-300 group">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-brand-green/10 flex items-center justify-center border border-brand-green/20 group-hover:bg-brand-green/20 transition">
+                    <i data-lucide="dumbbell" class="w-5 h-5 text-brand-green"></i>
+                  </div>
+                  <div class="text-left">
+                    <h4 class="font-bold text-sm text-slate-200">Workout Planer</h4>
+                    <p class="text-xs text-slate-400">Dein Trainingsplan verwalten</p>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-slate-500 group-hover:text-brand-green transition"></i>
+              </button>
+
+              <button onclick="switchMainTab('progress')" class="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-slate-900/40 to-slate-900/80 border border-slate-800 hover:border-brand-cyan/40 hover:-translate-y-0.5 transition duration-300 group">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-brand-cyan/10 flex items-center justify-center border border-brand-cyan/20 group-hover:bg-brand-cyan/20 transition">
+                    <i data-lucide="trending-up" class="w-5 h-5 text-brand-cyan"></i>
+                  </div>
+                  <div class="text-left">
+                    <h4 class="font-bold text-sm text-slate-200">Gewicht tracken</h4>
+                    <p class="text-xs text-slate-400">Aktuelles Gewicht eintragen</p>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-slate-500 group-hover:text-brand-cyan transition"></i>
+              </button>
+            </div>
+
+            <!-- Quote/Info -->
+            <div class="mt-6 p-4 rounded-xl bg-slate-900/20 border border-slate-800/40 text-center">
+              <p class="text-xs italic text-slate-400 font-medium">"Der einzige schlechte Workout ist der, der nicht stattgefunden hat."</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ONBOARDING-RECHNER FORM CARD -->
+        <div id="calculator-section" class="bg-brand-cardBg/60 backdrop-blur-md border border-slate-800/80 rounded-3xl p-6 lg:p-8 shadow-xl">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-100 tracking-tight flex items-center gap-2.5">
+                <i data-lucide="calculator" class="text-brand-green"></i>
+                Kalorien- & Makro-Rechner
+              </h2>
+              <p class="text-sm text-slate-400 mt-1">Berechne deinen individuellen täglichen Energiebedarf basierend auf deinen Zielen.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400 font-medium">Formel: Mifflin-St Jeor</span>
+              <span class="w-2 h-2 rounded-full bg-brand-green animate-ping"></span>
+            </div>
+          </div>
+
+          <!-- Form inputs -->
+          <form id="calculator-form" class="space-y-8" onsubmit="calculateFitnessProfile(event)">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <!-- Gender Select (Buttons) -->
+              <div class="space-y-3">
+                <label class="block text-sm font-semibold tracking-wide text-slate-300 uppercase">Geschlecht</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <button type="button" id="gender-male" onclick="setGender('male')" class="py-3 px-4 rounded-xl border border-slate-800 bg-slate-900/40 text-slate-300 font-semibold hover:border-slate-700 focus:outline-none transition-all duration-300 flex items-center justify-center gap-2">
+                    <i data-lucide="mars" class="w-4 h-4 text-blue-400"></i>
+                    <span>Männlich</span>
+                  </button>
+                  <button type="button" id="gender-female" onclick="setGender('female')" class="py-3 px-4 rounded-xl border border-slate-800 bg-slate-900/40 text-slate-300 font-semibold hover:border-slate-700 focus:outline-none transition-all duration-300 flex items-center justify-center gap-2">
+                    <i data-lucide="venus" class="w-4 h-4 text-pink-400"></i>
+                    <span>Weiblich</span>
+                  </button>
+                </div>
+                <input type="hidden" name="gender" id="input-gender" value="" required>
+              </div>
+
+              <!-- Age Input -->
+              <div class="space-y-3">
+                <label for="input-age" class="block text-sm font-semibold tracking-wide text-slate-300 uppercase">Alter (Jahre)</label>
+                <div class="relative">
+                  <i data-lucide="calendar" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                  <input type="number" id="input-age" required min="12" max="100" placeholder="z. B. 28" class="w-full bg-slate-900/40 border border-slate-800 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-brand-green/80 transition duration-200">
+                </div>
+              </div>
+
+              <!-- Weight Input -->
+              <div class="space-y-3">
+                <label for="input-weight" class="block text-sm font-semibold tracking-wide text-slate-300 uppercase">Gewicht (kg)</label>
+                <div class="relative">
+                  <i data-lucide="scale" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                  <input type="number" step="0.1" id="input-weight" required min="30" max="250" placeholder="z. B. 80.5" class="w-full bg-slate-900/40 border border-slate-800 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-brand-green/80 transition duration-200">
+                </div>
+              </div>
+
+              <!-- Height Input -->
+              <div class="space-y-3">
+                <label for="input-height" class="block text-sm font-semibold tracking-wide text-slate-300 uppercase">Größe (cm)</label>
+                <div class="relative">
+                  <i data-lucide="ruler" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                  <input type="number" id="input-height" required min="100" max="250" placeholder="z. B. 180" class="w-full bg-slate-900/40 border border-slate-800 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-brand-green/80 transition duration-200">
+                </div>
+              </div>
+            </div>
+
+            <!-- Activity Level Cards -->
+            <div class="space-y-4">
+              <label class="block text-sm font-semibold tracking-wide text-slate-300 uppercase">Aktivitätslevel</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Sedentary -->
+                <button type="button" id="act-sedentary" onclick="setActivity('sedentary', 1.2)" class="text-left p-4 rounded-xl border border-slate-800 bg-slate-900/40 hover:border-slate-700 transition-all duration-300 group">
+                  <h4 class="font-bold text-sm text-slate-200 group-hover:text-slate-100">Sitzend</h4>
+                  <p class="text-xs text-slate-400 mt-1">Kaum Sport, Schreibtischjob</p>
+                  <span class="inline-block mt-3 text-[10px] font-bold text-slate-500 uppercase">Faktor: 1.2</span>
+                </button>
+                <!-- Light -->
+                <button type="button" id="act-light" onclick="setActivity('light', 1.375)" class="text-left p-4 rounded-xl border border-slate-800 bg-slate-900/40 hover:border-slate-700 transition-all duration-300 group">
+                  <h4 class="font-bold text-sm text-slate-200 group-hover:text-slate-100">Leicht aktiv</h4>
+                  <p class="text-xs text-slate-400 mt-1">1–3 Tage leichter Sport/Woche</p>
+                  <span class="inline-block mt-3 text-[10px] font-bold text-slate-500 uppercase">Faktor: 1.375</span>
+                </button>
+                <!-- Moderate -->
+                <button type="button" id="act-moderate" onclick="setActivity('moderate', 1.55)" class="text-left p-4 rounded-xl border border-slate-800 bg-slate-900/40 hover:border-slate-700 transition-all duration-300 group">
+                  <h4 class="font-bold text-sm text-slate-200 group-hover:text-slate-100">Moderat aktiv</h4>
+                  <p class="text-xs text-slate-400 mt-1">3–5 Tage Sport, mittlere Belastung</p>
+                  <span class="inline-block mt-3 text-[10px] font-bold text-slate-500 uppercase">Faktor: 1.55</span>
+                </button>
+                <!-- Active -->
+                <button type="button" id="act-active" onclick="setActivity('active', 1.725)" class="text-left p-4 rounded-xl border border-slate-800 bg-slate-900/40 hover:border-slate-700 transition-all duration-300 group">
+                  <h4 class="font-bold text-sm text-slate-200 group-hover:text-slate-100">Sehr aktiv</h4>
+                  <p class="text-xs text-slate-400 mt-1">Tägliches hartes Training</p>
+                  <span class="inline-block mt-3 text-[10px] font-bold text-slate-500 uppercase">Faktor: 1.725</span>
+                </button>
+              </div>
+              <input type="hidden" name="activityLevel" id="input-activityLevel" value="" required>
+            </div>
+
+            <!-- Target Selection Cards -->
+            <div class="space-y-4">
+              <label class="block text-sm font-semibold tracking-wide text-slate-300 uppercase">Dein Ziel</label>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Muscle Gain -->
+                <button type="button" id="goal-build" onclick="setGoal('build')" class="p-5 rounded-2xl border border-slate-800 bg-slate-900/40 text-center hover:border-slate-700 transition duration-300 group">
+                  <div class="w-10 h-10 mx-auto rounded-full bg-brand-green/10 flex items-center justify-center mb-3 group-hover:bg-brand-green/20 transition">
+                    <i data-lucide="trending-up" class="w-5 h-5 text-brand-green"></i>
+                  </div>
+                  <h4 class="font-bold text-base text-slate-200">Muskelaufbau</h4>
+                  <p class="text-xs text-slate-400 mt-1">Leichter Kalorienüberschuss für optimalen Muskelaufbau.</p>
+                </button>
+
+                <!-- Fat Loss -->
+                <button type="button" id="goal-cut" onclick="setGoal('cut')" class="p-5 rounded-2xl border border-slate-800 bg-slate-900/40 text-center hover:border-slate-700 transition duration-300 group">
+                  <div class="w-10 h-10 mx-auto rounded-full bg-brand-cyan/10 flex items-center justify-center mb-3 group-hover:bg-brand-cyan/20 transition">
+                    <i data-lucide="shield-alert" class="w-5 h-5 text-brand-cyan"></i>
+                  </div>
+                  <h4 class="font-bold text-base text-slate-200">Fettabbau</h4>
+                  <p class="text-xs text-slate-400 mt-1">Gesundes Kaloriendefizit zum Fettabbau bei Muskelschutz.</p>
+                </button>
+
+                <!-- Maintain -->
+                <button type="button" id="goal-maintain" onclick="setGoal('maintain')" class="p-5 rounded-2xl border border-slate-800 bg-slate-900/40 text-center hover:border-slate-700 transition duration-300 group">
+                  <div class="w-10 h-10 mx-auto rounded-full bg-brand-yellow/10 flex items-center justify-center mb-3 group-hover:bg-brand-yellow/20 transition">
+                    <i data-lucide="refresh-cw" class="w-5 h-5 text-brand-yellow"></i>
+                  </div>
+                  <h4 class="font-bold text-base text-slate-200">Gewicht halten</h4>
+                  <p class="text-xs text-slate-400 mt-1">Ausgewogene Energiezufuhr zur Rekomposition und Vitalität.</p>
+                </button>
+              </div>
+              <input type="hidden" name="goal" id="input-goal" value="" required>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex justify-end pt-4">
+              <button type="submit" class="bg-gradient-to-r from-brand-green to-emerald-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-base px-8 py-3.5 rounded-xl transition duration-300 transform active:scale-95 shadow-xl shadow-brand-green/20 hover:shadow-brand-green/30">
+                Werte berechnen & speichern
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+
+      <!-- ==================== WORKOUT PLANNER TAB ==================== -->
+      <section id="tab-workout" class="main-tab-content hidden space-y-6">
+        
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-100 tracking-tight flex items-center gap-2.5">
+              <i data-lucide="dumbbell" class="text-brand-green"></i>
+              Interaktiver Workout-Planer
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">Erstelle und verwalte deine wöchentlichen Trainingspläne nach Wochentagen oder Splits.</p>
+          </div>
+          <!-- Custom Day Add Button -->
+          <div class="flex items-center gap-2">
+            <button onclick="openAddDayModal()" class="flex items-center gap-2 bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-200 hover:text-white px-4 py-2 rounded-xl text-sm font-semibold transition">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-brand-green"></i>
+              <span>Trainingstag hinzufügen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Workout Days Tab Switches -->
+        <div class="border-b border-slate-800/80">
+          <div id="workout-days-tabs" class="flex gap-2 overflow-x-auto pb-3 scrollbar-thin">
+            <!-- Dynamically populated day tabs: Push, Pull, Legs etc. -->
+          </div>
+        </div>
+
+        <!-- Routine Panel Container -->
+        <div id="workout-day-content" class="bg-brand-cardBg/60 backdrop-blur-md border border-slate-800/80 rounded-3xl p-6 shadow-xl space-y-6">
+          
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-bold text-slate-100" id="current-workout-day-name">Trainingstag</h3>
+              <p class="text-xs text-slate-400">Passe deine Übungen für diesen Split an. Alle Änderungen werden automatisch gespeichert.</p>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <!-- Clear Routine -->
+              <button onclick="clearCurrentRoutine()" class="text-xs text-rose-400 hover:text-rose-300 bg-rose-500/5 hover:bg-rose-500/10 border border-rose-500/10 hover:border-rose-500/20 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5">
+                <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                <span>Split leeren</span>
+              </button>
+              
+              <!-- Delete Day -->
+              <button id="btn-delete-split" onclick="deleteCurrentDay()" class="text-xs text-slate-400 hover:text-rose-400 bg-slate-900/60 hover:bg-rose-500/5 border border-slate-800 hover:border-rose-500/20 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                <span>Tag löschen</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Exercises Table / Grid -->
+          <div class="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-950/40">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 text-xs font-bold tracking-wider text-slate-400 uppercase bg-slate-900/30">
+                  <th class="py-4 px-6 min-w-[200px]">Übung</th>
+                  <th class="py-4 px-6 w-24">Sätze</th>
+                  <th class="py-4 px-6 w-24">Wiederholungen</th>
+                  <th class="py-4 px-6 w-32">Gewicht (kg)</th>
+                  <th class="py-4 px-6 w-20 text-center">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="workout-exercises-body">
+                <!-- Dynamically generated rows -->
+              </tbody>
+            </table>
+            
+            <!-- Empty state -->
+            <div id="exercises-empty-state" class="hidden py-12 px-6 flex flex-col items-center justify-center text-center">
+              <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 mb-4">
+                <i data-lucide="dumbbell" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-bold text-slate-300">Keine Übungen eingetragen</h4>
+              <p class="text-xs text-slate-500 mt-1 max-w-md">Füge unten Übungen aus der Klassiker-Liste hinzu oder erstelle eine eigene Übung für diesen Tag.</p>
+            </div>
+          </div>
+
+          <!-- Add Exercise controls -->
+          <div class="bg-slate-900/20 border border-slate-800/60 p-5 rounded-2xl grid grid-cols-1 lg:grid-cols-3 gap-6 items-end">
+            <!-- Select standard exercise -->
+            <div class="space-y-2">
+              <label for="select-exercise-preset" class="block text-xs font-semibold tracking-wide text-slate-300 uppercase">Übung auswählen</label>
+              <select id="select-exercise-preset" onchange="checkCustomExerciseOption()" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl py-3 px-4 text-slate-100 focus:outline-none focus:border-brand-green/80 transition duration-200">
+                <!-- Grouped options injected dynamically -->
+              </select>
+            </div>
+
+            <!-- Custom exercise name (shown only if 'Eigene Übung...' selected) -->
+            <div id="custom-exercise-container" class="space-y-2 hidden">
+              <label for="input-custom-exercise-name" class="block text-xs font-semibold tracking-wide text-slate-300 uppercase">Eigene Übung Name</label>
+              <input type="text" id="input-custom-exercise-name" placeholder="z. B. Face Pulls" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl py-3 px-4 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-brand-green/80 transition duration-200">
+            </div>
+
+            <!-- Set template initial details -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="space-y-2">
+                <label for="input-init-sets" class="block text-[10px] font-semibold tracking-wide text-slate-400 uppercase">Sätze</label>
+                <input type="number" id="input-init-sets" min="1" max="15" value="3" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-brand-green/80 transition duration-200">
+              </div>
+              <div class="space-y-2">
+                <label for="input-init-reps" class="block text-[10px] font-semibold tracking-wide text-slate-400 uppercase">Reps</label>
+                <input type="number" id="input-init-reps" min="1" max="100" value="10" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-brand-green/80 transition duration-200">
+              </div>
+              <div class="space-y-2">
+                <label for="input-init-weight" class="block text-[10px] font-semibold tracking-wide text-slate-400 uppercase">Gewicht (kg)</label>
+                <input type="number" step="0.5" id="input-init-weight" min="0" max="500" value="40" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-brand-green/80 transition duration-200">
+              </div>
+            </div>
+
+            <!-- Add Button -->
+            <div>
+              <button onclick="addExerciseToActiveDay()" class="w-full bg-brand-green hover:bg-emerald-400 text-slate-950 font-bold py-3.5 rounded-xl transition duration-300 flex items-center justify-center gap-2 shadow-lg shadow-brand-green/10">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+                <span>Übung hinzufügen</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ==================== PROGRESS TRACKER TAB ==================== -->
+      <section id="tab-progress" class="main-tab-content hidden space-y-8">
+        
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-100 tracking-tight flex items-center gap-2.5">
+              <i data-lucide="trending-up" class="text-brand-cyan"></i>
+              Fortschritts-Tracker
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">Dokumentiere dein Gewicht und beobachte deinen zeitlichen Fortschritt im Diagramm.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          <!-- Add log & history -->
+          <div class="space-y-6 lg:col-span-1">
+            <!-- Add Log Card -->
+            <div class="bg-brand-cardBg/60 backdrop-blur-md border border-slate-800/80 rounded-3xl p-6 shadow-xl">
+              <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2 mb-4">
+                <i data-lucide="plus-circle" class="text-brand-cyan"></i>
+                Gewicht eintragen
+              </h3>
+              
+              <form id="weight-log-form" onsubmit="addWeightLog(event)" class="space-y-4">
+                <div class="space-y-2">
+                  <label for="log-date" class="block text-xs font-semibold tracking-wide text-slate-300 uppercase">Datum</label>
+                  <div class="relative">
+                    <i data-lucide="calendar" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                    <input type="date" id="log-date" required class="w-full bg-slate-950/60 border border-slate-800 rounded-xl py-3 pl-11 pr-4 text-slate-100 focus:outline-none focus:border-brand-cyan/80 transition duration-200">
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <label for="log-weight" class="block text-xs font-semibold tracking-wide text-slate-300 uppercase">Gewicht (kg)</label>
+                  <div class="relative">
+                    <i data-lucide="scale" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                    <input type="number" step="0.1" id="log-weight" required min="30" max="250" placeholder="z. B. 80.2" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl py-3 pl-11 pr-4 text-slate-100 focus:outline-none focus:border-brand-cyan/80 transition duration-200">
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full bg-brand-cyan hover:bg-cyan-400 text-slate-950 font-bold py-3.5 rounded-xl transition duration-300 flex items-center justify-center gap-2 shadow-lg shadow-brand-cyan/10">
+                  <i data-lucide="save" class="w-5 h-5"></i>
+                  <span>Eintrag speichern</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- History List Card -->
+            <div class="bg-brand-cardBg/60 backdrop-blur-md border border-slate-800/80 rounded-3xl p-6 shadow-xl">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                  <i data-lucide="history" class="text-slate-400"></i>
+                  Historie
+                </h3>
+                <button onclick="clearWeightHistory()" class="text-xs text-rose-400 hover:text-rose-300 font-medium">Alle löschen</button>
+              </div>
+
+              <!-- List wrapper -->
+              <div id="weight-history-list" class="space-y-2 max-h-[300px] overflow-y-auto pr-1 scrollbar-thin">
+                <!-- Dynamically generated rows -->
+              </div>
+
+              <!-- Empty state for History -->
+              <div id="weight-history-empty" class="hidden py-8 text-center text-slate-500 text-xs flex flex-col items-center">
+                <i data-lucide="database" class="w-8 h-8 text-slate-700 mb-2"></i>
+                <span>Keine Einträge vorhanden. Trag dein Gewicht ein, um eine Historie aufzubauen!</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Trend Chart Card -->
+          <div class="lg:col-span-2 bg-brand-cardBg/60 backdrop-blur-md border border-slate-800/80 rounded-3xl p-6 shadow-xl flex flex-col justify-between">
+            <div>
+              <h3 class="text-xl font-bold text-slate-100 flex items-center gap-2 mb-2">
+                <i data-lucide="line-chart" class="text-brand-cyan"></i>
+                Gewichtsverlauf
+              </h3>
+              <p class="text-xs text-slate-400 mb-6">Dein Gewichtsverlauf über die Zeit zur Analyse deiner Zunahme- oder Definitionsphasen.</p>
+            </div>
+            
+            <div class="flex-1 w-full min-h-[350px] relative flex items-center justify-center">
+              <canvas id="weightTrendChart" class="w-full h-full max-h-[400px] z-10"></canvas>
+              
+              <!-- Weight Chart Empty state overlay -->
+              <div id="weight-chart-empty-overlay" class="absolute inset-0 bg-brand-cardBg/90 z-20 flex flex-col items-center justify-center text-center p-6 hidden">
+                <div class="w-16 h-16 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 mb-4">
+                  <i data-lucide="line-chart" class="w-8 h-8"></i>
+                </div>
+                <h4 class="font-bold text-slate-300">Nicht genügend Daten</h4>
+                <p class="text-xs text-slate-500 mt-1 max-w-sm">Füge mindestens 2 Gewichtseinträge an verschiedenen Tagen hinzu, um deinen Verlauf anzuzeigen.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation for mobile -->
+    <nav class="md:hidden sticky bottom-0 z-50 bg-slate-950/90 backdrop-blur-md border-t border-slate-900 p-2 flex justify-around shadow-2xl">
+      <button id="mobile-nav-btn-dashboard" onclick="switchMainTab('dashboard')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-brand-green transition-all duration-300">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Dashboard</span>
+      </button>
+      <button id="mobile-nav-btn-workout" onclick="switchMainTab('workout')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-slate-400 transition-all duration-300">
+        <i data-lucide="dumbbell" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Workout</span>
+      </button>
+      <button id="mobile-nav-btn-progress" onclick="switchMainTab('progress')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-slate-400 transition-all duration-300">
+        <i data-lucide="trending-up" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Fortschritt</span>
+      </button>
+    </nav>
+
+    <!-- Footer -->
+    <footer class="bg-brand-darkBg border-t border-slate-900 py-6 text-center text-xs text-slate-600">
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p>&copy; 2026 PulseFit App. Alle Rechte vorbehalten. Komplett Client-Side & Sicher.</p>
+        <div class="flex gap-4">
+          <a href="#" class="hover:text-slate-400">Datenschutz</a>
+          <a href="#" class="hover:text-slate-400">Nutzungsbedingungen</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Dialog / Add Day Modal -->
+  <div id="add-day-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+    <div class="bg-brand-cardBg border border-slate-800/80 max-w-md w-full rounded-3xl p-6 shadow-2xl transform scale-95 transition-transform duration-300">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold text-slate-100 flex items-center gap-2">
+          <i data-lucide="plus-circle" class="text-brand-green"></i>
+          Neuer Trainingstag
+        </h3>
+        <button onclick="closeAddDayModal()" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-200 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="space-y-2">
+          <label for="input-new-day-name" class="block text-xs font-semibold tracking-wide text-slate-300 uppercase font-bold">Name des Trainingstags</label>
+          <input type="text" id="input-new-day-name" placeholder="z. B. Push, Pull, Legs, Ganzkörper, Cardio" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl py-3 px-4 text-slate-100 focus:outline-none focus:border-brand-green/80 transition duration-200">
+          <p class="text-[10px] text-slate-500">Wähle einen aussagekräftigen Namen für deinen Split oder Wochentag.</p>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4">
+          <button onclick="closeAddDayModal()" class="bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition">
+            Abbrechen
+          </button>
+          <button onclick="addNewWorkoutDay()" class="bg-brand-green hover:bg-emerald-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm transition">
+            Hinzufügen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lucide Script -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Script -->
+  <script src="app.js"></script>
+</body>
+</html>

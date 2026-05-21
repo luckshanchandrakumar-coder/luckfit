@@ -1,0 +1,107 @@
+/* Custom CSS variables & base rules */
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #090D16;
+}
+
+/* Scrollbar Styling */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.3);
+  border-radius: 9999px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}
+
+/* Active tab buttons */
+.active-tab-btn {
+  background-color: rgba(16, 185, 129, 0.1) !important;
+  color: #10B981 !important;
+  border: 1px solid rgba(16, 185, 129, 0.2) !important;
+}
+
+.active-tab-btn-cyan {
+  background-color: rgba(6, 182, 212, 0.1) !important;
+  color: #06B6D4 !important;
+  border: 1px solid rgba(6, 182, 212, 0.2) !important;
+}
+
+/* Custom interactive selections (calculator cards) */
+.selected-card-green {
+  border-color: #10B981 !important;
+  background-color: rgba(16, 185, 129, 0.05) !important;
+  box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.15) !important;
+  transform: translateY(-2px);
+}
+
+.selected-card-cyan {
+  border-color: #06B6D4 !important;
+  background-color: rgba(6, 182, 212, 0.05) !important;
+  box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.15) !important;
+  transform: translateY(-2px);
+}
+
+.selected-card-yellow {
+  border-color: #F59E0B !important;
+  background-color: rgba(245, 158, 11, 0.05) !important;
+  box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.15) !important;
+  transform: translateY(-2px);
+}
+
+/* Smooth transition for main tab contents */
+.main-tab-content {
+  animation: tabFadeIn 0.4s ease-out forwards;
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Glow effects */
+.glow-green {
+  text-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+}
+
+.glow-cyan {
+  text-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+}
+
+/* Custom Select styling to match UI */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.25rem;
+}
+
+/* Form input custom states */
+input:focus {
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.1);
+}
+
+/* Exercise table custom scroll state */
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
