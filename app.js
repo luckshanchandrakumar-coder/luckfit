@@ -147,17 +147,17 @@ function seedDefaultRoutines() {
 // ==========================================
 
 function saveToLocalStorage() {
-  localStorage.setItem('pulsefit_profile', JSON.stringify(state.profile));
-  localStorage.setItem('pulsefit_routines', JSON.stringify(state.workoutRoutines));
-  localStorage.setItem('pulsefit_routine_names', JSON.stringify(state.workoutRoutineNames));
-  localStorage.setItem('pulsefit_weight_history', JSON.stringify(state.weightHistory));
+  localStorage.setItem('luckfit_profile', JSON.stringify(state.profile));
+  localStorage.setItem('luckfit_routines', JSON.stringify(state.workoutRoutines));
+  localStorage.setItem('luckfit_routine_names', JSON.stringify(state.workoutRoutineNames));
+  localStorage.setItem('luckfit_weight_history', JSON.stringify(state.weightHistory));
 }
 
 function loadFromLocalStorage() {
-  const profileData = localStorage.getItem('pulsefit_profile');
-  const routinesData = localStorage.getItem('pulsefit_routines');
-  const routineNamesData = localStorage.getItem('pulsefit_routine_names');
-  const weightData = localStorage.getItem('pulsefit_weight_history');
+  const profileData = localStorage.getItem('luckfit_profile');
+  const routinesData = localStorage.getItem('luckfit_routines');
+  const routineNamesData = localStorage.getItem('luckfit_routine_names');
+  const weightData = localStorage.getItem('luckfit_weight_history');
 
   if (profileData) state.profile = JSON.parse(profileData);
   if (routinesData) state.workoutRoutines = JSON.parse(routinesData);
